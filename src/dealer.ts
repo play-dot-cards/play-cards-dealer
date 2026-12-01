@@ -1,4 +1,4 @@
-// The whole algorithm. Normative text: spec/algorithm.md.
+// Normative text: spec/algorithm.md.
 
 import { STANDARD_52 } from "./decks.js";
 import { sha256, toHex } from "./sha256.js";
@@ -6,8 +6,6 @@ import { sha256, toHex } from "./sha256.js";
 export const ALGORITHM = "play-cards-dealer/v1";
 
 const MAX_U32 = 2 ** 32 - 1;
-
-// ---- input rules -----------------------------------------------------------
 
 export function checkHex64(s: string, what: string): void {
   if (typeof s !== "string" || !/^[0-9a-f]{64}$/.test(s)) {
@@ -32,8 +30,6 @@ export function checkInt(x: number, min: number, max: number, what: string): voi
 export function checkDealNumber(dealNumber: number): void {
   checkInt(dealNumber, 1, MAX_U32, "deal number");
 }
-
-// ---- bytes -----------------------------------------------------------------
 
 function u32(x: number): Uint8Array {
   const b = new Uint8Array(4);
@@ -63,15 +59,10 @@ function cat(parts: Uint8Array[]): Uint8Array {
 
 const label = (x: "seed" | "deal" | "pick") => str(ALGORITHM + "/" + x);
 
-// ---- commit ----------------------------------------------------------------
-
-// The hash input is the 64-character text, as ASCII.
 export function commit(serverSeed: string): string {
   checkHex64(serverSeed, "serverSeed");
   return toHex(sha256(new TextEncoder().encode(serverSeed)));
 }
-
-// ---- game seed -------------------------------------------------------------
 
 // For printable ASCII, the default sort() equals the byte order.
 export function encodeEntropy(list: readonly string[]): Uint8Array {
@@ -84,8 +75,6 @@ export function gameSeed(serverSeed: string, outsideEntropy: readonly string[]):
   if (!Array.isArray(outsideEntropy)) throw new Error("outsideEntropy must be an array");
   return toHex(sha256(cat([label("seed"), str(serverSeed), encodeEntropy(outsideEntropy)])));
 }
-
-// ---- streams ---------------------------------------------------------------
 
 export function dealBlock(gameSeed: string, dealNumber: number, attempt: number, k: number): Uint8Array {
   return sha256(cat([label("deal"), str(gameSeed), u32(dealNumber), u32(attempt), u32(k)]));
@@ -100,7 +89,6 @@ export const dealBlock0 = (gameSeed: string, dealNumber: number, attempt: number
 export const pickBlock0 = (gameSeed: string, dealNumber: number, name: string) =>
   pickBlock(gameSeed, dealNumber, name, 0);
 
-// Reads the 8 big-endian words of block(0), then block(1), and so on.
 function wordReader(block: (k: number) => Uint8Array): () => number {
   let k = 0;
   let view: DataView | null = null;
@@ -125,9 +113,6 @@ export function uniform(nextWord: () => number, m: number): number {
   }
 }
 
-// ---- deal and pick ---------------------------------------------------------
-
-// The attempt number lets a check accept unconditionally at a fixed attempt limit.
 export type CasualRedealCheck = (shuffled: readonly string[], attempt: number) => boolean;
 
 export function shuffleAt(

@@ -1,5 +1,3 @@
-// Example decks. Not part of the algorithm: any list of card names works.
-
 export const STANDARD_52: readonly string[] = Object.freeze([
   "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "Th", "Jh", "Qh", "Kh", "Ah",
   "2d", "3d", "4d", "5d", "6d", "7d", "8d", "9d", "Td", "Jd", "Qd", "Kd", "Ad",
